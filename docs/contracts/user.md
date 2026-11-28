@@ -1,4 +1,4 @@
-# ReThread API contract (user app)
+# Revive API contract (user app)
 
 What the Flutter user app expects from the ASP.NET Core API. The backend does not exist yet, so this
 document is the agreement both sides build against. The DTOs in `lib/features/*/data/models/` mirror it
@@ -972,7 +972,7 @@ the first photo, or `null`.
   "description": "Cut from 4 pairs of collected jeans, re-stitched in Moratuwa.",
   "material": "100% cotton denim",
   "measurements": { "chestCm": 96, "lengthCm": 58, "waistCm": null },
-  "rejuvenatedBy": "ReThread Moratuwa Studio",
+  "rejuvenatedBy": "Revive Moratuwa Studio",
   "impactKg": 0.8
 }
 ```
@@ -990,7 +990,7 @@ circumferences (the flat measurement doubled), so the app can compare them with 
   "items": [
     {
       "id": "vnd_kollupitiya",
-      "name": "ReThread Point Kollupitiya",
+      "name": "Revive Point Kollupitiya",
       "address": "112 Galle Road, Colombo 03",
       "lat": 6.9105,
       "lng": 79.8501,

@@ -1,4 +1,4 @@
-# ReThread API
+# Revive API
 
 ASP.NET Core API for the PCTW (Post-Consumer Textile Waste) platform. One server, one PostgreSQL database,
 three clients:

@@ -62,10 +62,10 @@ public sealed class OtpService(
         db.OtpChallenges.Add(challenge);
         await db.SaveChangesAsync(ct);
 
-        var text = $"{code} is your ReThread code. It expires in {_otp.LifetimeMinutes} minutes.";
+        var text = $"{code} is your Revive code. It expires in {_otp.LifetimeMinutes} minutes.";
         if (channel == "email")
         {
-            await email.SendAsync(destination, "Your ReThread code", text, ct);
+            await email.SendAsync(destination, "Your Revive code", text, ct);
         }
         else
         {

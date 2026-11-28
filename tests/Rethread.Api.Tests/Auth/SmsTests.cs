@@ -16,7 +16,7 @@ public sealed class SmsTests(PostgresServer server)
     {
         UserId = "33",
         ApiKey = "test-key-0123456789a",
-        SenderId = "ReThread",
+        SenderId = "Revive",
         BaseUrl = new Uri("https://notify.test/api/v1/"),
     };
 
@@ -24,7 +24,7 @@ public sealed class SmsTests(PostgresServer server)
     public async Task Notify_lk_gets_the_number_without_a_plus_and_the_account_in_the_form()
     {
         var notifyLk = new FakeNotifyLk("""{"status":"success","data":"Sent"}""");
-        await Sender(notifyLk).SendAsync("+94771234567", "123456 is your ReThread code.", TestContext.Current.CancellationToken);
+        await Sender(notifyLk).SendAsync("+94771234567", "123456 is your Revive code.", TestContext.Current.CancellationToken);
 
         var (uri, form) = Assert.Single(notifyLk.Requests);
         Assert.Equal("https://notify.test/api/v1/send", uri.ToString());
@@ -33,9 +33,9 @@ public sealed class SmsTests(PostgresServer server)
         {
             ["user_id"] = "33",
             ["api_key"] = "test-key-0123456789a",
-            ["sender_id"] = "ReThread",
+            ["sender_id"] = "Revive",
             ["to"] = "94771234567",
-            ["message"] = "123456 is your ReThread code.",
+            ["message"] = "123456 is your Revive code.",
         }, form);
     }
 

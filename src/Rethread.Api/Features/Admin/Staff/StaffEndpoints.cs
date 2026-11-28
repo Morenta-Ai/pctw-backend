@@ -70,8 +70,8 @@ public static class StaffEndpoints
         await db.SaveChangesAsync(ct);
 
         var portal = (config["Portal:BaseUrl"] ?? "http://localhost:3000").TrimEnd('/');
-        await email.SendAsync(address, "You're invited to the ReThread portal",
-            $"{inviter.Name} added you to the ReThread portal. Set your password within 3 days:\n" +
+        await email.SendAsync(address, "You're invited to the Revive portal",
+            $"{inviter.Name} added you to the Revive portal. Set your password within 3 days:\n" +
             $"{portal}/set-password?token={Uri.EscapeDataString(token)}", ct);
         return TypedResults.Created($"/api/v1/admin/staff/{member.Id}", StaffMember.From(member));
     }

@@ -503,7 +503,7 @@ public sealed class DevSeeder(
                 CreatedAt = created,
                 UpdatedAt = created,
                 ConditionGrade = ConditionGrades[i % ConditionGrades.Length],
-                RejuvenatedBy = "ReThread Moratuwa Studio",
+                RejuvenatedBy = "Revive Moratuwa Studio",
                 ImpactKg = row.Category switch
                 {
                     ProductCategory.Kids => 0.3m,

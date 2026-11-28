@@ -74,7 +74,7 @@ public static class RethreadPipeline
     public static WebApplication MapRethread(this WebApplication app)
     {
         app.MapOpenApi("/openapi/{documentName}.json");
-        app.MapScalarApiReference("/docs", o => o.WithTitle("ReThread API"));
+        app.MapScalarApiReference("/docs", o => o.WithTitle("Revive API"));
 
         app.MapHealthChecks("/health", new HealthCheckOptions
         {

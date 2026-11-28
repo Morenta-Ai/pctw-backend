@@ -1,4 +1,4 @@
-# ReThread API contract (collector app)
+# Revive API contract (collector app)
 
 What the Flutter collector app expects from the ASP.NET Core API. The backend does not exist yet, so this
 document is the agreement both sides build against. The DTOs in `lib/features/*/data/models/` mirror it

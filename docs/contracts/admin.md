@@ -1,4 +1,4 @@
-# ReThread API contract (admin & call-centre portal)
+# Revive API contract (admin & call-centre portal)
 
 What the portal expects from the ASP.NET Core API. The backend does not exist yet, so this document is the
 agreement both sides build against. The zod schemas in `src/features/*/data/models.ts` mirror it field for
@@ -515,7 +515,7 @@ Response `200`:
   "destination": "88 High Level Rd, Nugegoda",
   "vendor": {
     "id": "vnd_nugegoda",
-    "name": "ReThread Point – Nugegoda",
+    "name": "Revive Point – Nugegoda",
     "address": "88 High Level Rd, Nugegoda"
   },
   "paymentMethod": "wallet",

@@ -12,7 +12,7 @@ public sealed class NotifyLkOptions
     /// <summary>From the notify.lk settings page. Set it from a secret store; never commit it.</summary>
     public string ApiKey { get; set; } = "";
     /// <summary>
-    /// An approved sender ID (mask), such as <c>ReThread</c>. notify.lk's <c>NotifyDEMO</c> is for testing
+    /// An approved sender ID (mask), such as <c>Revive</c>. notify.lk's <c>NotifyDEMO</c> is for testing
     /// only: sending sign-in codes from it can get the account suspended.
     /// </summary>
     public string SenderId { get; set; } = "NotifyDEMO";

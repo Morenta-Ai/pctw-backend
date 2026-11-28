@@ -2,7 +2,7 @@ using Rethread.Api.Common;
 
 namespace Rethread.Api.Domain;
 
-/// <summary>Colombo-area suburbs ReThread serves, with real coordinates and the collector regions.</summary>
+/// <summary>Colombo-area suburbs Revive serves, with real coordinates and the collector regions.</summary>
 public static class Areas
 {
     public sealed record Area(string Name, double Latitude, double Longitude, string Region);

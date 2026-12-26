@@ -1347,7 +1347,7 @@ Read at startup without authentication and cached on the device, so it can chang
   },
   "legal": {
     "termsUrl": "https://rethread.lk/terms",
-    "privacyUrl": "https://rethread.lk/privacy"
+    "privacyUrl": "https://morenta-web.vercel.app/revive-fashion/privacy"
   },
   "storeUrls": {
     "android": "https://play.google.com/store/apps/details?id=com.morenta.pctw.user",

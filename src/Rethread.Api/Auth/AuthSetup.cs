@@ -22,6 +22,7 @@ public static class AuthSetup
         services.AddScoped<CurrentUser>();
         services.AddScoped<TokenService>();
         services.AddScoped<OtpService>();
+        services.AddSingleton<ReviewAccounts>();
         services.AddSingleton<LoginThrottle>();
         services.AddSingleton<DevOutbox>();
         services.AddOptions<NotifyLkOptions>().Bind(config.GetSection(NotifyLkOptions.Section));

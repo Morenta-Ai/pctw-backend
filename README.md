@@ -150,6 +150,7 @@ variables:
 | `PORT` | `8080`: Vercel sends traffic to this port, and the image's non-root user can't listen on 80 |
 | `ASPNETCORE_ENVIRONMENT` | `Staging`: sign-in codes are `Otp__FixedCode` and the apps' mock card payments are accepted, for the demo. `Production` once notify.lk has an approved sender ID and there's a payment gateway |
 | `Otp__FixedCode` | `123456` (Staging only; Production ignores it) |
+| `Otp__ReviewCode` | Six digits, secret. The code for the app-store review numbers in `Otp:ReviewMobiles` (`appsettings.json`), which get no text. Works in Production. Reviewers and real customers never see each other's pickups |
 | `Sms__NotifyLk__UserId`, `Sms__NotifyLk__ApiKey`, `Sms__NotifyLk__SenderId` | Optional. Set them to send real texts; on Staging the text still says `123456` but uses credit |
 | `ConnectionStrings__Default` | Neon's pooled connection string |
 | `Jwt__SigningKey` | `openssl rand -base64 48` |

@@ -31,7 +31,7 @@ public static class AppConfigEndpoints
             return TypedResults.Ok(new AppConfigDto(
                 new AppConfigDto.SupportInfo(app["SupportPhone"] ?? "+94117544444", Optional("SupportWhatsapp") ?? "+94771234500",
                     Optional("SupportEmail") ?? "support@rethread.lk"),
-                new AppConfigDto.LegalInfo(app["TermsUrl"] ?? "https://rethread.lk/terms",
+                new AppConfigDto.LegalInfo(app["TermsUrl"] ?? "https://morenta-web.vercel.app/revive-fashion/terms",
                     app["PrivacyUrl"] ?? "https://morenta-web.vercel.app/revive-fashion/privacy"),
                 new AppConfigDto.Stores(app["AndroidStoreUrl"] ?? "https://play.google.com/store/apps/details?id=com.morenta.pctw.user",
                     app["IosStoreUrl"] ?? "https://apps.apple.com/lk/app/rethread/id0000000000"),

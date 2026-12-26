@@ -23,11 +23,11 @@ public static class SupportEndpoints
         new("faq_1", "pickups", "What can I give for recycling?", "Any clothes and household textiles, even torn or stained."),
         new("faq_2", "pickups", "Do I need to weigh my clothes?", "No. Your collector weighs them at your door, and you're paid for that weight."),
         new("faq_3", "pickups", "Why do I choose three dates?", "So we can find a collector who can come. We confirm one and tell you which."),
-        new("faq_4", "payments", "When do I get paid?", "As soon as your clothes are weighed, the money is in your Revive wallet."),
+        new("faq_4", "payments", "When do I get paid?", "Your collector pays you in cash at your door, once your clothes are weighed."),
         new("faq_5", "payments", "How is my payment worked out?", "The weight times the rate per kg shown in the app on the day you booked."),
         new("faq_6", "shop", "Is every piece one of a kind?", "Almost always. Once a piece is sold it shows as sold out."),
         new("faq_7", "shop", "How long does delivery take?", "Usually 3 days to your door, or 2 days to a Revive Point."),
-        new("faq_8", "account", "How do I delete my account?", "Profile, then Delete account. Finish any open pickups and use your balance first."),
+        new("faq_8", "account", "How do I delete my account?", "Profile, then Delete account. Finish or cancel any open pickups first."),
     ];
 
     public static void MapSupport(this RouteGroupBuilder api)

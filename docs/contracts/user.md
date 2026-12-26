@@ -1346,7 +1346,7 @@ Read at startup without authentication and cached on the device, so it can chang
     "email": "support@rethread.lk"
   },
   "legal": {
-    "termsUrl": "https://rethread.lk/terms",
+    "termsUrl": "https://morenta-web.vercel.app/revive-fashion/terms",
     "privacyUrl": "https://morenta-web.vercel.app/revive-fashion/privacy"
   },
   "storeUrls": {

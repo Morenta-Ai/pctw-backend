@@ -277,11 +277,12 @@ there first.
 
 ### `POST /jobs/{id}/start`
 
-Empty body. Returns the job with `status: onTheWay`. The customer is told the collector is coming.
+Empty body. Returns the job with `status: onTheWay`. The customer is told the collector is coming. Sending
+it again returns the same answer and tells nobody twice, so it is safe to retry.
 
 ### `POST /jobs/{id}/arrive`
 
-Empty body. Returns the job with `status: arrived`.
+Empty body. Returns the job with `status: arrived`. Safe to retry.
 
 ### `POST /jobs/{id}/photos`
 
@@ -317,8 +318,9 @@ Confirms the collection and pays the customer. It can't be undone.
 ```
 
 `weightSource` is `scale` or `manual`. The server works out `payoutCents` from the weight and its own rate,
-so the amount the app showed before confirming is only a preview. Errors: 409 `JOB_NOT_ACTIVE`,
-409 `LOAD_FULL`.
+so the amount the app showed before confirming is only a preview. Safe to retry: the same weight again
+returns the first result and pays nothing more. Another weight is 409 `JOB_NOT_ACTIVE`. Errors: 409
+`JOB_NOT_ACTIVE`, 409 `LOAD_FULL`.
 
 ## Call-centre assignments
 

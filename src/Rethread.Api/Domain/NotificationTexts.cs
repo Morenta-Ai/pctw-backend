@@ -43,8 +43,17 @@ public static class NotificationTexts
     public static (string Title, string Body) PickupCancelled(Pickup p, string reason) =>
         ("Pickup cancelled", $"{p.Id} was cancelled: {reason}");
 
-    public static (string Title, string Body) PaymentCredited(Pickup p) =>
-        ("Payment credited", $"{Money.Format(p.CustomerPayoutCents ?? 0)} added to your wallet for {p.Id}.");
+    /// <summary>
+    /// With the wallet off, the collector pays cash at the door and the ledger only records what was earned, so
+    /// saying "added to your wallet" would promise the money twice.
+    /// </summary>
+    public static (string Title, string Body) PaymentCredited(Pickup p, bool walletEnabled)
+    {
+        var amount = Money.Format(p.CustomerPayoutCents ?? 0);
+        return walletEnabled
+            ? ("Payment credited", $"{amount} added to your wallet for {p.Id}.")
+            : ("Cash payment", $"Your collector pays you {amount} in cash at the door for {p.Id}.");
+    }
 
     public static (string Title, string Body) CollectorEnRoute(Pickup p, string collectorName, int? etaMinutes) =>
         ($"{collectorName.Split(' ')[0]} is en route",

@@ -47,7 +47,7 @@ public sealed class CommonTests
     public void Money_and_weight_format_for_server_text()
     {
         Assert.Equal("Rs. 4,860.00", Money.Format(486000));
-        Assert.Equal("7.4 kg", Weight.Format(7.4m));
+        Assert.Equal("7.40 kg", Weight.Format(7.4m));
     }
 
     [Fact]

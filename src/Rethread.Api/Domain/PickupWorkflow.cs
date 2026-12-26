@@ -10,7 +10,7 @@ namespace Rethread.Api.Domain;
 /// centre. Keeping it in one place means a cancel or a collection does the same thing from every app.
 /// </summary>
 public sealed class PickupWorkflow(AppDbContext db, RateBook rates, NotificationService notifications,
-    WalletLedger wallet, TimeProvider time)
+    WalletLedger wallet, TimeProvider time, IConfiguration config)
 {
     public const string NoCollectorsAvailable = "NO_COLLECTORS_AVAILABLE";
     public const string PickupNotCancellable = "PICKUP_NOT_CANCELLABLE";
@@ -209,9 +209,13 @@ public sealed class PickupWorkflow(AppDbContext db, RateBook rates, Notification
         if (own is not null) await own.CommitAsync(ct);
     }
 
-    /// <summary>The collector sets off. The customer is told they're coming.</summary>
+    /// <summary>
+    /// The collector sets off. The customer is told they're coming. Asking again changes nothing: on a bad
+    /// connection the app never saw the first answer.
+    /// </summary>
     public async Task StartAsync(Pickup pickup, Collector collector, CancellationToken ct)
     {
+        if (IsRepeat(pickup, collector, PickupStatus.EnRoute)) return;
         RequireStatus(pickup, collector, PickupStatus.Assigned);
         Move(pickup, PickupStatus.EnRoute, collector.FullName);
         int? eta = collector is { Latitude: { } lat, Longitude: { } lng }
@@ -221,8 +225,10 @@ public sealed class PickupWorkflow(AppDbContext db, RateBook rates, Notification
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>The collector is at the door. Asking again changes nothing, as with <see cref="StartAsync"/>.</summary>
     public async Task ArriveAsync(Pickup pickup, Collector collector, CancellationToken ct)
     {
+        if (IsRepeat(pickup, collector, PickupStatus.Arrived)) return;
         RequireStatus(pickup, collector, PickupStatus.EnRoute);
         Move(pickup, PickupStatus.Arrived, collector.FullName);
         await db.SaveChangesAsync(ct);
@@ -232,12 +238,15 @@ public sealed class PickupWorkflow(AppDbContext db, RateBook rates, Notification
 
     /// <summary>
     /// Weighs and pays: the payout comes from the weight and the rates copied in at booking, never from the
-    /// app. The customer's wallet is credited in the same save. It can't be undone.
+    /// app. The customer's wallet is credited in the same save. It can't be undone. Confirming the same weight
+    /// again pays nothing more and leaves the first result: on a bad connection the app never saw it. Another
+    /// weight is refused.
     /// </summary>
     public async Task CollectAsync(Pickup pickup, Collector collector, Collection collection, CancellationToken ct)
     {
-        RequireStatus(pickup, collector, PickupStatus.Arrived, PickupStatus.EnRoute);
         var weight = Weight.Round(collection.WeightKg);
+        if (IsRepeat(pickup, collector, PickupStatus.Collected) && pickup.ActualWeightKg == weight) return;
+        RequireStatus(pickup, collector, PickupStatus.Arrived, PickupStatus.EnRoute);
         var (loadKg, _) = await LoadAsync(collector.Id, ct);
         if (loadKg + weight > collector.CapacityKg)
         {
@@ -256,7 +265,8 @@ public sealed class PickupWorkflow(AppDbContext db, RateBook rates, Notification
         wallet.CreditPickup(pickup);
 
         notifications.PickupStatusToCustomer(pickup, "collected", NotificationTexts.PickupCollected(pickup));
-        var (paidTitle, paidBody) = NotificationTexts.PaymentCredited(pickup);
+        var (paidTitle, paidBody) = NotificationTexts.PaymentCredited(pickup,
+            config.GetValue("App:WalletEnabled", false));
         notifications.ToCustomer(pickup.CustomerId, NotificationService.CustomerTypes.PaymentCredited, paidTitle, paidBody,
             "pickup", pickup.Id);
 
@@ -330,6 +340,9 @@ public sealed class PickupWorkflow(AppDbContext db, RateBook rates, Notification
             Actor = actor,
         });
     }
+
+    private static bool IsRepeat(Pickup pickup, Collector collector, PickupStatus done) =>
+        pickup.CollectorId == collector.Id && pickup.Status == done;
 
     private static void RequireStatus(Pickup pickup, Collector collector, params PickupStatus[] allowed)
     {

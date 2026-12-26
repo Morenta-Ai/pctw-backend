@@ -85,6 +85,22 @@ public sealed class JobTests(PostgresServer server)
     }
 
     [Fact]
+    public async Task With_the_wallet_on_the_customer_is_told_the_money_is_in_it()
+    {
+        await using var api = await TestApi.StartAsync(server, new Dictionary<string, string> { ["App:WalletEnabled"] = "true" });
+        var client = await api.CollectorAsync();
+
+        await client.PostJsonAsync("/api/v1/collector/jobs/RT-24817/collection",
+            new { weightKg = 7.4, weightSource = "manual", bagCount = 3 });
+
+        await api.DbAsync(async db =>
+        {
+            var paid = await db.Notifications.SingleAsync(n => n.Type == "paymentCredited" && n.TargetId == "RT-24817");
+            Assert.Equal(("Payment credited", "Rs. 888.00 added to your wallet for RT-24817."), (paid.Title, paid.Body));
+        });
+    }
+
+    [Fact]
     public async Task Accepting_reveals_the_customer_and_only_one_collector_wins()
     {
         await using var api = await TestApi.StartAsync(server);
@@ -132,7 +148,6 @@ public sealed class JobTests(PostgresServer server)
         var active = await client.GetJsonAsync("/api/v1/collector/jobs/active");
         active.MatchesContract("collector", "GET /jobs/{id}");
         Assert.Equal(("RT-24817", "onTheWay"), (active.Str("id"), active.Str("status")));
-        await (await client.PostAsync("/api/v1/collector/jobs/RT-24817/start", null)).ErrorAsync(HttpStatusCode.Conflict, "JOB_NOT_ACTIVE");
 
         Assert.Equal("arrived", (await client.PostJsonAsync("/api/v1/collector/jobs/RT-24817/arrive", null)).Str("status"));
         var photo = await (await client.PostAsync("/api/v1/collector/jobs/RT-24817/photos", Photo(Jpeg))).JsonAsync();
@@ -156,11 +171,43 @@ public sealed class JobTests(PostgresServer server)
             Assert.Equal((PickupStatus.Collected, 29600L), (pickup.Status, pickup.CollectorPayoutCents!.Value));
             Assert.True(await db.WalletTransactions.AnyAsync(t => t.Id == "txn_RT-24817" && t.AmountCents == 88800 && t.CustomerId == "cus_1"));
             Assert.Equal(2, await db.Notifications.CountAsync(n => n.RecipientId == "cus_1" && n.TargetType != null && n.CreatedAt == TestClock.Start.UtcDateTime));
+            // The wallet is off, so the money is handed over at the door and nothing may say otherwise.
+            var paid = await db.Notifications.SingleAsync(n => n.Type == "paymentCredited" && n.TargetId == "RT-24817");
+            Assert.Equal(("Cash payment", "Your collector pays you Rs. 888.00 in cash at the door for RT-24817."), (paid.Title, paid.Body));
         });
 
         await (await client.PostAsJsonAsync("/api/v1/collector/jobs/RT-24817/collection", new { weightKg = 1, weightSource = "manual", bagCount = 1 }))
             .ErrorAsync(HttpStatusCode.Conflict, "JOB_NOT_ACTIVE");
         Assert.Equal(HttpStatusCode.NoContent, (await client.GetAsync("/api/v1/collector/jobs/active")).StatusCode);
+    }
+
+    /// <summary>On a bad connection the server can finish a step without the app seeing the answer.</summary>
+    [Fact]
+    public async Task Sending_a_step_again_gives_the_same_answer_and_does_it_once()
+    {
+        await using var api = await TestApi.StartAsync(server);
+        var dilshan = await CollectorByCodeAsync(api, "COL-0466");
+        const string job = "/api/v1/collector/jobs/RT-24826";
+        var collection = new { weightKg = 7.4, weightSource = "manual", bagCount = 2 };
+
+        for (var i = 0; i < 2; i++)
+            Assert.Equal("onTheWay", (await dilshan.PostJsonAsync($"{job}/start", null)).Str("status"));
+        for (var i = 0; i < 2; i++)
+            Assert.Equal("arrived", (await dilshan.PostJsonAsync($"{job}/arrive", null)).Str("status"));
+        await (await dilshan.PostAsync($"{job}/start", null)).ErrorAsync(HttpStatusCode.Conflict, "JOB_NOT_ACTIVE");
+        var first = await dilshan.PostJsonAsync($"{job}/collection", collection);
+        var second = await dilshan.PostJsonAsync($"{job}/collection", collection);
+        Assert.True(System.Text.Json.JsonElement.DeepEquals(first, second), $"{first} then {second}");
+        Assert.Equal(88800L, second.GetProperty("payoutCents").GetInt64());
+
+        await api.DbAsync(async db =>
+        {
+            Assert.Equal(88800L, await db.WalletTransactions.Where(t => t.PickupId == "RT-24826").SumAsync(t => t.AmountCents));
+            foreach (var status in new[] { PickupStatus.EnRoute, PickupStatus.Arrived, PickupStatus.Collected })
+                Assert.Equal(1, await db.PickupEvents.CountAsync(e => e.PickupId == "RT-24826" && e.Status == status));
+            Assert.Equal(1, await db.Notifications.CountAsync(n => n.TargetId == "RT-24826" && n.PickupStatus == "enRoute"));
+            Assert.Equal(1, await db.Notifications.CountAsync(n => n.TargetId == "RT-24826" && n.Type == "paymentCredited"));
+        });
     }
 
     [Fact]

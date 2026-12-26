@@ -17,6 +17,8 @@ public static class Weight
 {
     public static decimal Round(decimal kg) => Math.Round(kg, 2, MidpointRounding.AwayFromZero);
 
-    /// <summary><c>8.0 kg</c>: one decimal, for server-written text.</summary>
-    public static string Format(decimal kg) => string.Create(CultureInfo.InvariantCulture, $"{kg:0.0} kg");
+    /// <summary>
+    /// <c>2.02 kg</c>: what was paid for, as the apps show it. With one decimal the sum beside it looks wrong.
+    /// </summary>
+    public static string Format(decimal kg) => string.Create(CultureInfo.InvariantCulture, $"{kg:0.00} kg");
 }

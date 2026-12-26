@@ -1,7 +1,9 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Rethread.Api.Auth;
 using Rethread.Api.Data.Entities;
+using Rethread.Api.Hosting;
 using Rethread.Api.Tests.Contract;
 using Rethread.Api.Tests.Infrastructure;
 
@@ -103,6 +105,27 @@ public sealed class StaffAuthTests(PostgresServer server)
         await client.PostJsonAsync("/api/v1/admin/auth/login", new { email = "dilini@rethread.lk", password = "a-good-long-password" });
         await (await client.PostAsJsonAsync("/api/v1/admin/auth/set-password", new { token = "inv_test", password = "another-long-password" }))
             .ErrorAsync(HttpStatusCode.BadRequest, "INVALID_INVITE");
+    }
+
+    [Fact]
+    public async Task The_staff_password_command_replaces_a_password()
+    {
+        await using var api = await TestApi.StartAsync(server);
+        var client = api.Client();
+        var old = new { email = "admin@rethread.lk", password = "rethread-admin" };
+        var session = await client.PostJsonAsync("/api/v1/admin/auth/login", old);
+
+        await using (var scope = api.Factory.Services.CreateAsyncScope())
+        {
+            Assert.NotNull(await StaffPasswordCommand.SetAsync(scope.ServiceProvider, "admin@rethread.lk", "short"));
+            Assert.NotNull(await StaffPasswordCommand.SetAsync(scope.ServiceProvider, "nobody@rethread.lk", "a-good-long-password"));
+            Assert.Null(await StaffPasswordCommand.SetAsync(scope.ServiceProvider, " Admin@Rethread.lk ", "a-good-long-password"));
+        }
+
+        await (await client.PostAsJsonAsync("/api/v1/admin/auth/login", old)).ErrorAsync(HttpStatusCode.Unauthorized, "INVALID_CREDENTIALS");
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await client.PostAsJsonAsync("/api/v1/admin/auth/refresh", new { refreshToken = session.Str("refreshToken") })).StatusCode);
+        await client.PostJsonAsync("/api/v1/admin/auth/login", new { email = "admin@rethread.lk", password = "a-good-long-password" });
     }
 
     [Fact]

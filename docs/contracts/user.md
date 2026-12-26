@@ -1306,7 +1306,7 @@ their refresh tokens, and drop tokens FCM reports as unregistered.
     {
       "id": "faq_1",
       "category": "pickups",
-      "question": "What can I give for recycling?",
+      "question": "What can I give?",
       "answer": "Any clothes and household textiles, even torn or stained."
     }
   ]
@@ -1407,7 +1407,7 @@ Everything the Home tab shows, in one call, so it loads fast and can be cached w
     "garmentsDonated": 62,
     "totalDonationValueCents": 207360
   },
-  "milestone": { "id": "ms_75kg", "title": "You've recycled 75 kg!", "message": "Welcome to the 75 kg club, Nimali." },
+  "milestone": { "id": "ms_75kg", "title": "You've given 75 kg!", "message": "Welcome to the 75 kg club, Nimali." },
   "newProducts": [
     { "id": "prd_1", "name": "Patchwork Denim Jacket", "size": "M", "priceCents": 345000, "imageUrl": null }
   ],

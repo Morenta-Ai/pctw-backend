@@ -51,7 +51,7 @@ public static class NotificationTexts
             etaMinutes is { } eta ? $"Your collector is ~{eta} min from {p.AddressLine}." : $"Your collector is on the way to {p.AddressLine}.");
 
     public static (string Title, string Body) HubArrival(Pickup p, string hubName) =>
-        ("Your clothes reached the hub", $"{p.Id} arrived at {hubName}. Thank you for recycling!");
+        ("Your clothes reached the hub", $"{p.Id} arrived at {hubName}. Thank you for giving them a second life!");
 
     public static (string Title, string Body) OrderUpdate(Order o) => o.Status switch
     {

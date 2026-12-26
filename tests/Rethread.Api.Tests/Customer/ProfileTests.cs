@@ -102,6 +102,45 @@ public sealed class ProfileTests(PostgresServer server)
         await (await fresh.GetAsync("/api/v1/me")).ErrorAsync(HttpStatusCode.Forbidden, "ACCOUNT_SUSPENDED");
     }
 
+    [Theory]
+    [InlineData(false, HttpStatusCode.NoContent)]
+    [InlineData(true, HttpStatusCode.Conflict)]
+    public async Task Earnings_only_block_deletion_while_the_wallet_is_on(bool walletEnabled, HttpStatusCode expected)
+    {
+        await using var api = await TestApi.StartAsync(server, new Dictionary<string, string>
+        {
+            ["App:WalletEnabled"] = walletEnabled.ToString(),
+        });
+        const string mobile = "+94700000005";
+        var client = await api.CustomerAsync(mobile);
+        await client.PutAsJsonAsync("/api/v1/me", new { fullName = "Paid Already", preferredLanguage = "en" });
+        await api.DbAsync(async db =>
+        {
+            var id = await db.Customers.Where(c => c.Mobile == mobile).Select(c => c.Id).SingleAsync();
+            db.WalletTransactions.Add(new Rethread.Api.Data.Entities.WalletTransaction
+            {
+                Id = "txn_test_earning",
+                CustomerId = id,
+                Type = Rethread.Api.Data.Entities.TransactionType.PickupEarning,
+                Status = Rethread.Api.Data.Entities.TransactionStatus.Completed,
+                Title = "Pickup",
+                AmountCents = 111000,
+                OccurredAt = TestClock.Start.UtcDateTime,
+            });
+            await db.SaveChangesAsync();
+        });
+
+        api.Clock.Advance(TimeSpan.FromMinutes(2)); // Past the resend wait from signing in.
+        var requestId = (await api.Client().PostJsonAsync("/api/v1/auth/otp/request",
+            new { channel = "sms", destination = mobile })).Str("requestId");
+        var response = await client.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "/api/v1/me")
+        {
+            Content = JsonContent.Create(new { reason = "privacy", otpRequestId = requestId, otpCode = SignIn.Code }),
+        });
+        if (expected == HttpStatusCode.Conflict) await response.ErrorAsync(expected, "PENDING_BALANCE");
+        else Assert.Equal(expected, response.StatusCode);
+    }
+
     [Fact]
     public async Task Deleting_the_account_removes_the_contact_from_its_orders()
     {

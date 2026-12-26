@@ -20,7 +20,7 @@ public static class SupportEndpoints
 
     public static readonly IReadOnlyList<Faq> Faqs =
     [
-        new("faq_1", "pickups", "What can I give for recycling?", "Any clothes and household textiles, even torn or stained."),
+        new("faq_1", "pickups", "What can I give?", "Any clothes and household textiles, even torn or stained."),
         new("faq_2", "pickups", "Do I need to weigh my clothes?", "No. Your collector weighs them at your door, and you're paid for that weight."),
         new("faq_3", "pickups", "Why do I choose three dates?", "So we can find a collector who can come. We confirm one and tell you which."),
         new("faq_4", "payments", "When do I get paid?", "Your collector pays you in cash at your door, once your clothes are weighed."),

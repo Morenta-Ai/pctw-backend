@@ -11,6 +11,8 @@ switch (args)
         return await app.RunSeedCommandAsync(args);
     case ["migrate", ..]:
         return await app.RunMigrateCommandAsync();
+    case ["staff-password", ..]:
+        return await app.RunStaffPasswordCommandAsync(args);
 }
 
 app.UseRethread();

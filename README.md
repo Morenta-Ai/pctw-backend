@@ -129,6 +129,11 @@ today (before a presentation, say), run `seed --reset` with `ASPNETCORE_ENVIRONM
 direct connection string. It clears the `public` schema, keeping the database, so everything entered since
 is gone and everyone signs in again. Keep the strings in a gitignored `.env`, never in `appsettings*.json`.
 
+The seeded staff passwords above are public, so change them on any server people can reach. The portal
+can't do this yet. Point `ConnectionStrings__Default` at the database and run
+`dotnet run --project src/Rethread.Api --no-launch-profile -- staff-password <email>`; it asks for the new
+password without showing it, and signs that account out everywhere.
+
 Before going live:
 
 - Set the notify.lk settings with an approved sender ID and enough credit, and choose an email sender:

@@ -66,7 +66,7 @@ public static class HomeEndpoints
             active.Count,
             new HomeSummary.ImpactTotals(summary.TotalKg, summary.Metrics.GhgSavedKg, summary.Metrics.ClothesDonatedPieces,
                 summary.Metrics.DonationValueCents),
-            latest is null ? null : new HomeSummary.LatestMilestone(latest.Id, $"You've recycled {latest.Title.Replace(" club", "", StringComparison.Ordinal)}!",
+            latest is null ? null : new HomeSummary.LatestMilestone(latest.Id, $"You've given {latest.Title.Replace(" club", "", StringComparison.Ordinal)}!",
                 $"Welcome to the {latest.Title}{(customer.FirstName is null ? "" : $", {customer.FirstName}")}."),
             products.Select(p => new HomeSummary.NewProduct(p.Id, p.Name, p.DefaultSize, p.PriceCents, p.ImageUrls.FirstOrDefault())).ToList(),
             await CustomerNotificationEndpoints.UnreadCountAsync(db, customer.Id, ct)));

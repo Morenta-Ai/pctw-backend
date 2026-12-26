@@ -103,6 +103,47 @@ public sealed class ProfileTests(PostgresServer server)
     }
 
     [Fact]
+    public async Task Deleting_the_account_removes_the_contact_from_its_orders()
+    {
+        await using var api = await TestApi.StartAsync(server);
+        async Task<string> OrderAsync(HttpClient client, string name, string mobile)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/orders")
+            {
+                Content = JsonContent.Create(new
+                {
+                    items = new[] { new { productId = "prd_1", quantity = 1 } },
+                    deliveryMethod = "clickAndCollect",
+                    vendorId = "vnd_nugegoda",
+                    contactName = name,
+                    contactMobile = mobile,
+                    quoteTotalCents = 370000,
+                }),
+            };
+            request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
+            return (await (await client.SendAsync(request)).JsonAsync(HttpStatusCode.Created)).Str("orderId");
+        }
+
+        var kept = await OrderAsync(await api.CustomerAsync(), "Nadeesha Perera", SignIn.NadeeshaMobile);
+        var leaving = await api.CustomerAsync("+94700000004");
+        await leaving.PutAsJsonAsync("/api/v1/me", new { fullName = "Short Stay", preferredLanguage = "en" });
+        var cleared = await OrderAsync(leaving, "Short Stay", "+94700000004");
+
+        api.Clock.Advance(TimeSpan.FromMinutes(2)); // Past the resend wait from signing in.
+        var requestId = (await api.Client().PostJsonAsync("/api/v1/auth/otp/request",
+            new { channel = "sms", destination = "+94700000004" })).Str("requestId");
+        Assert.Equal(HttpStatusCode.NoContent, (await leaving.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "/api/v1/me")
+        {
+            Content = JsonContent.Create(new { reason = "privacy", otpRequestId = requestId, otpCode = SignIn.Code }),
+        })).StatusCode);
+
+        var order = await api.DbAsync(db => db.Orders.SingleAsync(o => o.Id == cleared));
+        Assert.Equal((null, null, 370000L), (order.ContactName, order.ContactMobile, order.TotalCents));
+        var other = await api.DbAsync(db => db.Orders.SingleAsync(o => o.Id == kept));
+        Assert.Equal(("Nadeesha Perera", SignIn.NadeeshaMobile), (other.ContactName, other.ContactMobile));
+    }
+
+    [Fact]
     public async Task Addresses_keep_exactly_one_default()
     {
         await using var api = await TestApi.StartAsync(server);

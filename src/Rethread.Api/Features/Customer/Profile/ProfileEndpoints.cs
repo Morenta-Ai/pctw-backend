@@ -224,6 +224,9 @@ public static class ProfileEndpoints
         await db.Addresses.Where(a => a.CustomerId == customer.Id).ExecuteDeleteAsync(ct);
         await db.FamilyMembers.Where(m => m.CustomerId == customer.Id).ExecuteDeleteAsync(ct);
         await db.BankDetails.Where(b => b.CustomerId == customer.Id).ExecuteDeleteAsync(ct);
+        await db.Orders.Where(o => o.CustomerId == customer.Id).ExecuteUpdateAsync(s => s
+            .SetProperty(o => o.ContactName, (string?)null)
+            .SetProperty(o => o.ContactMobile, (string?)null), ct);
         await db.SaveChangesAsync(ct);
         await tokens.RevokeAllAsync(Audience.Customer, customer.Id, ct);
         return TypedResults.NoContent();

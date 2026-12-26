@@ -107,6 +107,7 @@ public sealed class EngagementTests(PostgresServer server)
         var config = await api.Client().GetJsonAsync("/api/v1/app/config");
         config.MatchesContract("user", "GET /app/config");
         Assert.Equal("morentapvtltd@gmail.com", config.GetProperty("support").Str("email"));
+        Assert.Equal("+94719606645", config.GetProperty("support").Str("phone"));
         Assert.Equal("+94719606645", config.GetProperty("support").Str("whatsapp"));
         Assert.Equal("https://morenta-web.vercel.app/revive-fashion/terms", config.GetProperty("legal").Str("termsUrl"));
         Assert.Equal("https://morenta-web.vercel.app/revive-fashion/privacy", config.GetProperty("legal").Str("privacyUrl"));

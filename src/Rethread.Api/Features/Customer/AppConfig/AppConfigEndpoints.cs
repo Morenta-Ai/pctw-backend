@@ -29,7 +29,7 @@ public static class AppConfigEndpoints
             var app = config.GetSection("App");
             string? Optional(string key) => app[key] is { Length: > 0 } value ? value : null;
             return TypedResults.Ok(new AppConfigDto(
-                new AppConfigDto.SupportInfo(app["SupportPhone"] ?? "+94117544444", Optional("SupportWhatsapp") ?? "+94719606645",
+                new AppConfigDto.SupportInfo(app["SupportPhone"] ?? "+94719606645", Optional("SupportWhatsapp") ?? "+94719606645",
                     Optional("SupportEmail") ?? "morentapvtltd@gmail.com"),
                 new AppConfigDto.LegalInfo(app["TermsUrl"] ?? "https://morenta-web.vercel.app/revive-fashion/terms",
                     app["PrivacyUrl"] ?? "https://morenta-web.vercel.app/revive-fashion/privacy"),

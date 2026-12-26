@@ -1341,7 +1341,7 @@ Read at startup without authentication and cached on the device, so it can chang
 ```json
 {
   "support": {
-    "phone": "+94117544444",
+    "phone": "+94719606645",
     "whatsapp": "+94719606645",
     "email": "morentapvtltd@gmail.com"
   },

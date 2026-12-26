@@ -848,7 +848,7 @@ public sealed class DevSeeder(
                         Person(Audience.Customer, p.CustomerId, NotificationService.CustomerTypes.PickupStatus,
                             NotificationTexts.PickupCollected(p), "pickup", p.Id, e.OccurredAt, "collected");
                         Person(Audience.Customer, p.CustomerId, NotificationService.CustomerTypes.PaymentCredited,
-                            NotificationTexts.PaymentCredited(p), "pickup", p.Id, e.OccurredAt);
+                            NotificationTexts.PaymentCredited(p, walletEnabled: false), "pickup", p.Id, e.OccurredAt);
                         break;
                     case PickupStatus.DeliveredToHub:
                         Person(Audience.Customer, p.CustomerId, NotificationService.CustomerTypes.PickupStatus,

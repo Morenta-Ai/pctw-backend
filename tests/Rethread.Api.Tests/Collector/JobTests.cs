@@ -74,6 +74,9 @@ public sealed class JobTests(PostgresServer server)
 
         var wide = await client.GetJsonAsync("/api/v1/collector/jobs?radiusKm=25");
         Assert.Equal(5, wide.GetProperty("items").GetArrayLength());
+        // The app sends its radius as a decimal.
+        var asTheAppAsks = await client.GetJsonAsync("/api/v1/collector/jobs?radiusKm=25.0");
+        Assert.Equal(5, asTheAppAsks.GetProperty("items").GetArrayLength());
         var small = await client.GetJsonAsync("/api/v1/collector/jobs?radiusKm=25&size=small");
         Assert.All(small.GetProperty("items").EnumerateArray(), j => Assert.True(j.GetProperty("estimatedKg").GetDecimal() < 5));
         var afternoon = await client.GetJsonAsync("/api/v1/collector/jobs?radiusKm=25&slot=afternoon");

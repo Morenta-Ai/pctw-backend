@@ -60,7 +60,7 @@ public static class JobsEndpoints
     /// offered to someone is still open: whoever answers first gets it.
     /// </summary>
     public static async Task<List<JobSummary>> OpenJobsAsync(AppDbContext db, Data.Entities.Collector collector,
-        ReviewAccounts review, TimeProvider time, int radiusKm, CancellationToken ct)
+        ReviewAccounts review, TimeProvider time, double radiusKm, CancellationToken ct)
     {
         var today = time.Today();
         var tomorrow = today.AddDays(1);
@@ -73,7 +73,7 @@ public static class JobsEndpoints
             .OrderBy(j => j.DistanceKm).ThenBy(j => j.WindowStart).ToList();
     }
 
-    private static async Task<Ok<ItemList<JobSummary>>> Board(int? radiusKm, string? slot, string? size,
+    private static async Task<Ok<ItemList<JobSummary>>> Board(double? radiusKm, string? slot, string? size,
         CurrentUser user, AppDbContext db, ReviewAccounts review, TimeProvider time, CancellationToken ct)
     {
         var collector = await user.CollectorAsync(ct);

@@ -1342,8 +1342,8 @@ Read at startup without authentication and cached on the device, so it can chang
 {
   "support": {
     "phone": "+94117544444",
-    "whatsapp": "+94771234500",
-    "email": "support@rethread.lk"
+    "whatsapp": "+94719606645",
+    "email": "morentapvtltd@gmail.com"
   },
   "legal": {
     "termsUrl": "https://morenta-web.vercel.app/revive-fashion/terms",

@@ -60,25 +60,26 @@ public static class JobsEndpoints
     /// offered to someone is still open: whoever answers first gets it.
     /// </summary>
     public static async Task<List<JobSummary>> OpenJobsAsync(AppDbContext db, Data.Entities.Collector collector,
-        TimeProvider time, int radiusKm, CancellationToken ct)
+        ReviewAccounts review, TimeProvider time, int radiusKm, CancellationToken ct)
     {
         var today = time.Today();
         var tomorrow = today.AddDays(1);
         var pending = await db.Pickups.Include(p => p.Customer)
             .Where(p => p.Status == PickupStatus.Pending && p.ScheduledDate >= today && p.ScheduledDate <= tomorrow)
             .ToListAsync(ct);
-        return pending.Select(p => JobMapper.Summary(p, collector))
+        return pending.Where(p => review.CanServe(collector.Mobile, p.Customer?.Mobile))
+            .Select(p => JobMapper.Summary(p, collector))
             .Where(j => j.DistanceKm <= radiusKm)
             .OrderBy(j => j.DistanceKm).ThenBy(j => j.WindowStart).ToList();
     }
 
     private static async Task<Ok<ItemList<JobSummary>>> Board(int? radiusKm, string? slot, string? size,
-        CurrentUser user, AppDbContext db, TimeProvider time, CancellationToken ct)
+        CurrentUser user, AppDbContext db, ReviewAccounts review, TimeProvider time, CancellationToken ct)
     {
         var collector = await user.CollectorAsync(ct);
         var slotFilter = slot is null ? (Slot?)null
             : CamelCaseEnumConverter<Slot>.TryParse(slot) ?? throw ApiException.Validation("slot", "Use morning, afternoon or evening.");
-        var jobs = await OpenJobsAsync(db, collector, time, Math.Clamp(radiusKm ?? collector.RadiusKm, 1, 25), ct);
+        var jobs = await OpenJobsAsync(db, collector, review, time, Math.Clamp(radiusKm ?? collector.RadiusKm, 1, 25), ct);
         if (slotFilter is { } s) jobs = jobs.Where(j => j.Slot == s).ToList();
         jobs = size switch
         {
@@ -109,18 +110,25 @@ public static class JobsEndpoints
         return job is null ? TypedResults.NoContent() : TypedResults.Ok(JobMapper.Detail(job, collector));
     }
 
-    private static async Task<Ok<JobDetail>> Get(string id, CurrentUser user, AppDbContext db, CancellationToken ct)
+    private static async Task<Ok<JobDetail>> Get(string id, CurrentUser user, AppDbContext db, ReviewAccounts review,
+        CancellationToken ct)
     {
         var collector = await user.CollectorAsync(ct);
-        return TypedResults.Ok(JobMapper.Detail(await VisibleJobAsync(db, id, collector, ct), collector));
+        var job = await VisibleJobAsync(db, id, collector, ct);
+        if (job.CollectorId != collector.Id && !review.CanServe(collector.Mobile, job.Customer?.Mobile))
+            throw ApiException.NotFound(JobNotFound, "Job not found.");
+        return TypedResults.Ok(JobMapper.Detail(job, collector));
     }
 
     private static async Task<Ok<JobDetail>> Accept(string id, CurrentUser user, AppDbContext db,
-        PickupWorkflow workflow, CancellationToken ct)
+        ReviewAccounts review, PickupWorkflow workflow, CancellationToken ct)
     {
         var collector = await user.CollectorAsync(ct);
         // Not VisibleJobAsync: a job someone else just took must answer JOB_TAKEN, not "not found".
-        if (!await db.Pickups.AnyAsync(p => p.Id == id, ct)) throw ApiException.NotFound(JobNotFound, "Job not found.");
+        var job = await db.Pickups.AsNoTracking().Where(p => p.Id == id)
+            .Select(p => new { p.Customer!.Mobile }).SingleOrDefaultAsync(ct);
+        if (job is null || !review.CanServe(collector.Mobile, job.Mobile))
+            throw ApiException.NotFound(JobNotFound, "Job not found.");
         await workflow.AcceptAsync(id, collector, ct);
         return await Reload(db, id, collector, ct);
     }

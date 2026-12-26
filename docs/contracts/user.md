@@ -225,7 +225,7 @@ no mobile. `reason` is `notUseful`, `tooFewPickups`, `privacy`, `movingAway`, `o
 | --- | --- | --- |
 | 400 | `OTP_INVALID`, `OTP_EXPIRED` | The code is wrong or too old. |
 | 409 | `ACTIVE_PICKUPS` | A pickup is awaiting confirmation, confirmed, en route or collected. `details.count` says how many. |
-| 409 | `PENDING_BALANCE` | The wallet holds money not yet paid out. `details.balanceCents` says how much. |
+| 409 | `PENDING_BALANCE` | The wallet holds money not yet paid out. `details.balanceCents` says how much. Only while `features.walletEnabled` is on: with it off, customers are paid outside the app and the balance is what they have earned in total. |
 
 ## Addresses
 

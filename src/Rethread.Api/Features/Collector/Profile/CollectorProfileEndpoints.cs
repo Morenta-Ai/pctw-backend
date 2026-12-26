@@ -73,7 +73,7 @@ public static class CollectorProfileEndpoints
     }
 
     private static async Task<Ok<Dashboard>> GetDashboard(CurrentUser user, AppDbContext db, PickupWorkflow workflow,
-        TimeProvider time, CancellationToken ct)
+        ReviewAccounts review, TimeProvider time, CancellationToken ct)
     {
         var collector = await user.CollectorAsync(ct);
         var dayStart = Colombo.StartOfDay(time.Today());
@@ -87,7 +87,7 @@ public static class CollectorProfileEndpoints
         Dashboard.NearbyJobs? nearby = null;
         if (collector.Online)
         {
-            var open = await JobsEndpoints.OpenJobsAsync(db, collector, time, collector.RadiusKm, ct);
+            var open = await JobsEndpoints.OpenJobsAsync(db, collector, review, time, collector.RadiusKm, ct);
             nearby = new Dashboard.NearbyJobs(open.Count, open.Count == 0 ? null : open[0].DistanceKm);
         }
 

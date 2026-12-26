@@ -20,6 +20,15 @@ public sealed class OtpOptions
 
     /// <summary>Development and tests only: every code is this value. Ignored in Production.</summary>
     public string? FixedCode { get; set; }
+
+    /// <summary>
+    /// The code for <see cref="ReviewMobiles"/>, six digits. Works in Production, so keep it secret: set it on
+    /// the host and give it only to the app stores. Unset, those numbers get a real code like any other.
+    /// </summary>
+    public string? ReviewCode { get; set; }
+
+    /// <summary>Numbers for app-store reviewers. Sri Lanka has no 079 network, so nobody owns these.</summary>
+    public string[] ReviewMobiles { get; set; } = [];
     public int LifetimeMinutes { get; set; } = 5;
     public int ResendAfterSeconds { get; set; } = 30;
     public int MaxAttempts { get; set; } = 5;

@@ -198,7 +198,8 @@ public static class ProfileEndpoints
     /// </summary>
     private static async Task<NoContent> Delete([Microsoft.AspNetCore.Mvc.FromBody] DeleteAccountRequest request,
         CurrentUser user, AppDbContext db,
-        OtpService otp, TokenService tokens, WalletLedger wallet, TimeProvider time, CancellationToken ct)
+        OtpService otp, TokenService tokens, WalletLedger wallet, IConfiguration config, TimeProvider time,
+        CancellationToken ct)
     {
         var customer = await user.CustomerAsync(ct);
         var challenge = await otp.VerifyAsync(Audience.Customer, request.OtpRequestId, request.OtpCode, ct);
@@ -209,9 +210,15 @@ public static class ProfileEndpoints
             (PickupWorkflow.Open.Contains(p.Status) || p.Status == PickupStatus.Collected), ct);
         if (active > 0)
             throw ApiException.Conflict("ACTIVE_PICKUPS", "Finish or cancel your pickups first.", new { count = active });
-        var balance = (await wallet.TotalsAsync(customer.Id, ct)).BalanceCents;
-        if (balance > 0)
-            throw ApiException.Conflict("PENDING_BALANCE", "Your wallet still holds money.", new { balanceCents = balance });
+        // With the wallet off, customers are paid outside the app and the ledger only records what they earned,
+        // so its total never goes down and must not keep them from leaving.
+        if (config.GetValue("App:WalletEnabled", false))
+        {
+            var balance = (await wallet.TotalsAsync(customer.Id, ct)).BalanceCents;
+            if (balance > 0)
+                throw ApiException.Conflict("PENDING_BALANCE", "Your wallet still holds money.", new { balanceCents = balance });
+        }
+
 
         customer.FirstName = "Deleted";
         customer.LastName = "account";

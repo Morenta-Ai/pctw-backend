@@ -13,6 +13,7 @@ public sealed class OtpService(
     IHostEnvironment environment,
     ISmsSender sms,
     IEmailSender email,
+    ReviewAccounts review,
     TimeProvider time)
 {
     public const string SignIn = "signIn";
@@ -42,9 +43,10 @@ public sealed class OtpService(
         if (recent.Count >= _otp.MaxPerHour)
             throw ApiException.TooManyRequests(AuthErrors.OtpRateLimited, "Too many codes requested. Try again later.");
 
-        var code = !environment.IsProduction() && !string.IsNullOrEmpty(_otp.FixedCode)
+        var reviewCode = channel == "email" ? null : review.CodeFor(destination);
+        var code = reviewCode ?? (!environment.IsProduction() && !string.IsNullOrEmpty(_otp.FixedCode)
             ? _otp.FixedCode
-            : Secrets.SixDigitCode();
+            : Secrets.SixDigitCode());
         var challenge = new OtpChallenge
         {
             Id = Ids.New(purpose == ContactChange ? "cc" : "otp"),
@@ -67,7 +69,7 @@ public sealed class OtpService(
         {
             await email.SendAsync(destination, "Your Revive code", text, ct);
         }
-        else
+        else if (reviewCode is null)
         {
             try
             {
